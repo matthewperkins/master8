@@ -1,0 +1,4 @@
+# Keep sources LF on every OS, as on the Linux side.
+* text=auto eol=lf
+# Raw bytes captured from the Master-8: never touch.
+testdata/** binary

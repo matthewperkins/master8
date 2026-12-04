@@ -1,0 +1,7 @@
+zig-out/
+.zig-cache/
+# probe runs land at the top level until copied into testdata/
+/probe-*/
+
+# Third-party material (AMPI manuals, SDK, drivers; community checkouts): local only.
+/reference/
