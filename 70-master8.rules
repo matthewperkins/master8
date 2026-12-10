@@ -1,0 +1,7 @@
+# A.M.P.I. Master-8 (Prolific PL-2303 USB-serial bridge, 067b:2303): give the logged-in user
+# access to its serial port, and name it /dev/master8.
+#
+# Install:
+#   sudo cp 70-master8.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=tty
+SUBSYSTEM=="tty", ATTRS{idVendor}=="067b", ATTRS{idProduct}=="2303", MODE="0660", TAG+="uaccess", SYMLINK+="master8"

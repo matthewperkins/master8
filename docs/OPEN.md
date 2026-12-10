@@ -49,6 +49,13 @@ As of 2026-12-04. The device questions themselves are in `HANDOFF.md`, under "St
   - Not yet checked: the five single 5 ms pulses, and the pulse widths on analog inputs 7
     and 8 in a recording.
 
+- **Linux, 2026-12-10** (CachyOS, kernel 7.3, Zig 0.17.1, the same box on USB): `zig build`
+  and `zig build test` pass (21 tests). `m8ctl ports` finds the PL-2303 as `/dev/ttyUSB0`
+  through sysfs. `m8ctl dump --port /dev/ttyUSB0 --baud 19200` returned the whole paradigm
+  and the connection table, so `serial_posix.zig` works at 19200 8N1 for read-backs. Access
+  came from the udev rule `70-master8.rules` (uaccess, and a `/dev/master8` link); no group
+  change. Nothing has been written to the box from Linux yet.
+
 ## Not yet tried
 - The `B 1` echo during value entry. Modes not seen yet: FR, DC, GT. A mantissa with digits
   after the decimal point.
@@ -71,5 +78,5 @@ These parts of it are guesses:
    The code sends only the manual's forms, so neither matters yet.
 - Whether Windows sleeps of 1–2 ms between characters are really that short. The probe calls
   `timeBeginPeriod(1)`, and the log records how long each command took to send.
-- Linux (`serial_posix.zig`, sysfs port listing): never run. The CBAUD handling in particular.
+- Linux: writes (set, mode, trigger, connect) and the probe have not been run; see above for what has.
 - macOS: never run. Whether it drives a PL-2303 without Prolific's driver.

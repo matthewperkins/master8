@@ -156,3 +156,8 @@ persist across power-off.
 4. The exact text of the `H A E` dump and of the `B 1` echo, for writing a parser.
 5. Whether the rear USB/Serial toggle needs a power cycle after switching.
 6. A firmware/serial number, which may be visible in the `H A E` or `CHECK, ALL` output.
+
+## Licence
+
+MIT; see `LICENSE`. The manuals, AMPI's SDK and community code under `reference/` are
+other people's, are not part of this repository, and stay local.
