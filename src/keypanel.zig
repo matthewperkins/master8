@@ -49,7 +49,7 @@ pub const What = enum {
     /// Changes that need the user to say yes first (HANDOFF.md, "Rules for this project").
     pub fn needsConfirm(w: What) bool {
         return switch (w) {
-            .clear_paradigm, .clear_all, .paradigm_switch, .paradigm_copy, .test_pulse => true,
+            .clear_paradigm, .clear_all, .paradigm_switch, .paradigm_copy => true,
             else => false,
         };
     }
@@ -355,7 +355,7 @@ pub const Panel = struct {
             },
             .a_first => l.channels(8, "paradigm", 0),
             .p_ch => l.channels(8, "channel", 0),
-            .p_e => l.add('E', "ENTER: show the plan, then Y to fire"),
+            .p_e => l.add('E', "ENTER: fire (settings put back after)"),
             .a_p => {
                 l.add('E', "ENTER: SWITCH to this paradigm");
                 l.channels(8, "copy it to paradigm", p.d.a);
@@ -793,7 +793,7 @@ test "the test pulse is not transcribed: the program does its steps" {
     const r = try run("P3E");
     try testing.expectEqual(What.test_pulse, r.d.what);
     try testing.expectEqual(@as(u8, 3), r.d.a);
-    try testing.expect(r.d.what.needsConfirm());
+    try testing.expect(!r.d.what.needsConfirm()); // P c ENTER fires at once
     try testing.expectEqual(@as(usize, 0), r.len);
 }
 
