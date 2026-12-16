@@ -201,6 +201,9 @@ const App = struct {
                     a.refreshAll();
                 } else if (c == 'Q' and a.panel.n == 0) {
                     return false;
+                } else if (c == 'E') {
+                    // ENTER is the Enter key only: no letter stands for it.
+                    a.say("ENTER is the Enter key.", .{});
                 } else a.press(c);
             },
         }
@@ -821,8 +824,9 @@ fn keyCell(p: *Painter, c: Cell, width: u16, on: bool, typing: bool, send: u8) v
         key_style.dim = !on;
         label_style.dim = !on;
     }
-    p.put(keyText(c.key), key_style);
-    if (c.label.len > 0) {
+    // ENTER has no letter: it is the Enter key, shown by name.
+    p.put(if (c.key == 'E') "ENTER" else keyText(c.key), key_style);
+    if (c.label.len > 0 and c.key != 'E') {
         p.put(" ", label_style);
         p.put(c.label, label_style);
     }
@@ -832,7 +836,7 @@ fn keyCell(p: *Painter, c: Cell, width: u16, on: bool, typing: bool, send: u8) v
 
 fn paneCell(p: *Painter, o: keypanel.Option, width: u16) void {
     const start = p.col;
-    if (o.last != 0) p.putf(sty.bold, "{c}-{c}", .{ o.key, o.last }) else p.put(keyText(o.key), sty.bold);
+    if (o.last != 0) p.putf(sty.bold, "{c}-{c}", .{ o.key, o.last }) else p.put(if (o.key == 'E') "Ent" else keyText(o.key), sty.bold);
     p.to(start + 4);
     const room = width - 5;
     p.put(o.label[0..@min(o.label.len, room)], sty.plain);

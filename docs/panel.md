@@ -35,7 +35,7 @@ decimal point with M, and ALL with 9; on the keyboard each has its own key.
 | OFF | O | O | | STOP-WATCH | S | S |
 | DURATION | D | D | | CLOCK-RESET | Z (zero) | R |
 | DELAY | L | L | | TIMER | W | W |
-| INTERVAL | I | I | | ENTER | Enter or E | E |
+| INTERVAL | I | I | | ENTER | Enter (no letter) | E |
 | M | M | M | | digits, point | 0-9 . | 0-9 . |
 
 Within a sequence, the pane offers a few letters of its own:
