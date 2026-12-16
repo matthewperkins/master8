@@ -4,6 +4,9 @@ What has been found about driving an A.M.P.I. Master-8-cp from a computer, gathe
 2026-12-04 for a control program (GUI and/or a link from dimna). The source files are in
 `reference/`.
 
+**Driving it by hand:** `m8ctl panel` puts the front panel on the keyboard, one letter per key; see
+[docs/panel.md](docs/panel.md).
+
 ## The short version
 
 - **The protocol is plain ASCII keystrokes.** Every front-panel key has a one-letter code.
@@ -75,8 +78,8 @@ Recommended: 19200, 8, 0 (none), 1.
 | BEGIN (read-back control) | `B` | | |
 | *vp model only:* voltage | `V` | *vp only:* ΔV / jump | `J` |
 
-The vp codes come from effigies' code, not from the cp manual. The panel note "OFF/0" and
-"ALL/9" refers to dual-function keys. Over serial `O` means OFF and `0` means zero, and `A`
+The vp codes come from effigies' code, not from the cp manual. On this unit's panel (photo, 2026-12-16), 0 shares a key with TIMER, the decimal point with M,
+and ALL with 9; OFF has a key of its own. These are dual-function keys. Over serial `O` means OFF and `0` means zero, and `A`
 means ALL and `9` means nine. Spaces are ignored: the manual's own examples are written
 `F 3 E`. AMPI's BASIC example also sends `D 3250 E 3 E` for "D, ch 3, 250, E, 3 (ms), E",
 so the first digit after a parameter key is taken as the channel.

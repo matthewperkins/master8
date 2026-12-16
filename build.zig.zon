@@ -3,7 +3,12 @@
     .version = "0.1.0",
     .fingerprint = 0x959d2951f7895a72,
     .minimum_zig_version = "0.17.1",
-    .dependencies = .{},
+    .dependencies = .{
+        .vaxis = .{
+            .url = "git+https://github.com/rockorager/libvaxis#30c30956989939af5a919b016e56aa6f8cda26e3",
+            .hash = "vaxis-0.6.0-BWNV_O8ODQBFLRjA4D0q75pHPh63iPu_v0yhpCwsAMaM",
+        },
+    },
     .paths = .{
         "build.zig",
         "build.zig.zon",

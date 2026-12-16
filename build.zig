@@ -27,7 +27,11 @@ pub fn build(b: *std.Build) void {
             .root_source_file = b.path("src/main.zig"),
             .target = target,
             .optimize = optimize,
-            .imports = &.{.{ .name = "master8", .module = master8 }},
+            .imports = &.{
+                .{ .name = "master8", .module = master8 },
+                // The panel's terminal UI. The library (master8) does not depend on it.
+                .{ .name = "vaxis", .module = b.dependency("vaxis", .{ .target = target, .optimize = optimize }).module("vaxis") },
+            },
         }),
     });
     if (os == .windows) exe.root_module.linkSystemLibrary("winmm", win_lib);

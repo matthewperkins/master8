@@ -5,3 +5,6 @@ zig-out/
 
 # Third-party material (AMPI manuals, SDK, drivers; community checkouts): local only.
 /reference/
+
+# Zig package cache (libvaxis and its dependencies), fetched by zig build
+/zig-pkg/
