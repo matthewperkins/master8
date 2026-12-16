@@ -332,12 +332,14 @@ const App = struct {
                 var buf: [64]u8 = undefined;
                 const keys = a.panel.sends(&buf);
                 if (d.what == .test_pulse) {
-                    if (!a.planPulse(d.a)) {
-                        a.panel.reset();
-                        return;
-                    }
-                    a.confirm = .{ .d = d, .keys = buf, .len = keys.len };
-                    a.say("Press Y to fire, any other key to drop it (nothing has been sent).", .{});
+                    // No confirmation: read the channel, fire, put it back, then report
+                    // what could not be put back and what else fired.
+                    a.panel.reset();
+                    if (!a.planPulse(d.a)) return;
+                    a.testPulse(d.a);
+                    var lines = std.mem.splitScalar(u8, a.plan[0..a.plan_len], '\n');
+                    while (lines.next()) |line| if (std.mem.startsWith(u8, line, "  !")) a.addLog("{s}", .{line});
+                    a.plan_len = 0;
                     return;
                 }
                 if (d.what.needsConfirm()) {
@@ -478,17 +480,17 @@ const App = struct {
         });
         a.plan_add("  steps: TRIG {d}, DURATION 1 ms, DELAY 100 us, trigger {d}, then restore", .{ ch, ch });
         if (old.params.duration == null)
-            a.plan_add("  ! DURATION is unset (FFFF): it cannot be put back and will stay 1 ms", .{});
+            a.plan_add("  ! DURATION was unset (FFFF): it could not be put back and is now 1 ms", .{});
         if (old.params.delay == null)
-            a.plan_add("  ! DELAY is unset (FFFF): it cannot be put back and will stay 100 us", .{});
+            a.plan_add("  ! DELAY was unset (FFFF): it could not be put back and is now 100 us", .{});
         switch (old.mode) {
-            .free_run, .train, .gate, .dc => a.plan_add("  ! it is {s} now: that output stops during the test and restarts after", .{modeName(old.mode)}),
+            .free_run, .train, .gate, .dc => a.plan_add("  ! it was {s}: that output stopped during the test and restarted after", .{modeName(old.mode)}),
             else => {},
         }
         if (a.para) |p| {
             var any = false;
             for (p.links[ch - 1], 1..) |l, t| if (l != .none) {
-                if (!any) a.plan_add_raw("  ! internal connections: the pulse also triggers channel");
+                if (!any) a.plan_add_raw("  ! internal connections: the pulse also triggered channel");
                 any = true;
                 const s = std.fmt.bufPrint(a.plan[a.plan_len..], " {d}", .{t}) catch continue;
                 a.plan_len += s.len;

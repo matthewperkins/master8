@@ -39,6 +39,7 @@ Within a sequence, the pane offers a few letters of its own:
   the exponent (0, 3 or 6); a final ENTER sends the command. `D 2 1.4 M ENTER` sends `D21.4E3E`.
 - After an M value and ENTER: **0** (x 1) or **1** (x 10).
 - **Y** confirms a paradigm switch or copy, or a memory clear.
+- **P**, channel, ENTER fires a test pulse at once (see below).
 
 The keys that work at any time:
 
@@ -73,20 +74,20 @@ the panel leaves them out.
 The box has no "one pulse with these settings" command: a manual trigger always uses what the
 channel has stored. So **P** does it in steps:
 
-1. It reads the channel and the connections back and shows a plan: the current settings, the
-   steps, and warnings. It sends nothing until you press **Y**.
+1. On ENTER it reads the channel and the connections back. There is no confirmation step.
 2. It sets the mode to TRIG first, then DURATION to 1 ms and DELAY to 100 us (the minimum).
    Each change is checked against Table 1, and only the ones that differ are sent.
 3. It reads the channel back and fires only if the box holds TRIG, 1 ms and 100 us.
 4. It waits 50 ms, then writes back DURATION and DELAY, and the mode last.
-5. It reads the channel back again and says whether it matches what it was.
+5. It reads the channel back again and says whether it matches what it was. It then lists
+   anything it could not put back, and the connected channels the pulse also fired.
 
 Things to know:
 
 - **A value stored as unset (FFFF) cannot be written back.** No key sequence unsets a value,
-  so it stays at the test value. The plan warns about this before you confirm.
+  so it stays at the test value. The report after the pulse says so.
 - **The channel's internal connections fire too.** The pulse triggers every channel it is
-  connected to, if that channel is in TRIG or TRAIN. The plan lists them.
+  connected to, if that channel is in TRIG or TRAIN. The report lists them.
 - **A FREE-RUN, TRAIN, GATE or DC channel stops** its output during the test and restarts
   afterwards.
 - **The settings are stored in the box and survive power-off.** If the test stops half-way
