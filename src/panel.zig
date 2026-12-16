@@ -317,6 +317,9 @@ const App = struct {
                     a.refreshAll();
                 } else if (c == 'Q' and a.panel.n == 0) {
                     return false;
+                } else if (c == 'E') {
+                    // ENTER is the Enter key only: no letter stands for it.
+                    a.say("ENTER is the Enter key.", .{});
                 } else a.press(c);
             },
         }
@@ -865,6 +868,12 @@ fn lit(offered: []const keypanel.Option, key: u8) bool {
 /// While a sequence is typed, keys that may come next are in reverse video, others dim.
 fn keyCell(w: *Io.Writer, c: anytype, width: usize, on: bool, typing: bool) !void {
     const style = if (!typing) "" else if (on) "\x1b[7m" else dim;
+    // ENTER has no letter: it is the Enter key, shown by name.
+    if (c.key == 'E') {
+        try w.print("{s}" ++ bold ++ "ENTER" ++ reset, .{style});
+        if (width > 5) try w.splatByteAll(' ', width - 5);
+        return;
+    }
     try w.print("{s}" ++ bold ++ "{c}" ++ reset ++ "{s}", .{ style, c.key, style });
     var used: usize = 1;
     if (c.label.len > 0) {
@@ -877,7 +886,7 @@ fn keyCell(w: *Io.Writer, c: anytype, width: usize, on: bool, typing: bool) !voi
 
 fn cell(w: *Io.Writer, o: keypanel.Option, width: usize) !void {
     var kb: [3]u8 = .{ o.key, '-', o.last };
-    const k: []const u8 = if (o.last != 0) &kb else kb[0..1];
+    const k: []const u8 = if (o.key == 'E') "Ent" else if (o.last != 0) &kb else kb[0..1];
     try w.print(bold ++ "{s:<3}" ++ reset ++ " ", .{k});
     const room = width - 5;
     const label = o.label[0..@min(o.label.len, room)];
