@@ -15,6 +15,7 @@ pub const protocol = @import("protocol.zig");
 pub const readback = @import("readback.zig");
 pub const sim = @import("sim.zig");
 pub const device = @import("device.zig");
+pub const keypanel = @import("keypanel.zig");
 
 test {
     _ = serial;
@@ -23,5 +24,6 @@ test {
     _ = readback;
     _ = sim;
     _ = device;
+    _ = keypanel;
     if (@import("builtin").os.tag == .windows) _ = @import("serial_windows.zig");
 }

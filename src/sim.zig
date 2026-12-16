@@ -48,6 +48,10 @@ pub const Sim = struct {
     /// Keys typed since the last completed command.
     pending: [32]u8 = undefined,
     pending_len: u8 = 0,
+    /// TIMER, ENTER was the last command: a mode key now sets the timer (manual, 13.3).
+    timer_open: bool = false,
+    /// The timer: mode key, channel, hours, minutes. GUESS: no reply is modelled for it.
+    timer: ?[4]u8 = null,
 
     pub fn init(gpa: std.mem.Allocator) Sim {
         return .{ .gpa = gpa };
@@ -78,6 +82,8 @@ pub const Sim = struct {
             s.pending_len = 0;
             return;
         }
+        // CLOCK-DISPLAY, STOP-WATCH, CLOCK-RESET: the display only.
+        if (s.pending_len == 0 and (b == 'Q' or b == 'S' or b == 'R')) return;
         // A digit on its own is a manual trigger.
         if (s.pending_len == 0 and b >= '1' and b <= '8') {
             const ch = b - '0';
@@ -103,6 +109,27 @@ pub const Sim = struct {
     /// Tries to run `k` (ending in E). Returns false if more keys are needed.
     fn complete(s: *Sim, k: []const u8) !bool {
         const first = k[0];
+        if (s.timer_open) switch (first) {
+            'F', 'N', 'G', 'C', 'T', 'O' => {
+                // mode, channel, ENTER, hours, ENTER, minutes, ENTER
+                if (std.mem.count(u8, k, "E") < 3) return false;
+                s.timer_open = false;
+                var it = std.mem.splitScalar(u8, k[1 .. k.len - 1], 'E');
+                const ch_text = it.next() orelse return true;
+                if (ch_text.len != 1) return true;
+                const ch = chan(ch_text[0]) orelse return true;
+                const h = std.fmt.parseInt(u8, it.next() orelse "", 10) catch return true;
+                const m = std.fmt.parseInt(u8, it.next() orelse "", 10) catch return true;
+                s.timer = .{ first, ch, h, m };
+                return true;
+            },
+            else => s.timer_open = false,
+        };
+        if (first == 'W') {
+            if (std.mem.eql(u8, k, "WE")) s.timer_open = true;
+            if (std.mem.eql(u8, k, "WOE")) s.timer = null;
+            return true;
+        }
         if (Param.fromKey(first)) |p| return s.param(p, k);
         return switch (first) {
             'F', 'N', 'G', 'C', 'T', 'O' => s.mode(k),
@@ -449,6 +476,19 @@ test "limits are enforced as errors, old value kept" {
     try s.feed("D7 30 E 6 E"); // 30 µs < 40 µs
     try testing.expectEqual(@as(u8, 'D'), s.events.items[1].err.letter);
     try testing.expectEqual(@as(?u64, 2_000_000), s.cur().channels[6].params.duration.?.toNanoseconds());
+}
+
+test "timer: TIMER ENTER then OFF 2 ENTER 3 ENTER 45 ENTER is not a mode change" {
+    var s = Sim.init(testing.allocator);
+    defer s.deinit();
+    try s.feed("G2E");
+    try s.feed("WEO2E3E45E");
+    try testing.expectEqual(Mode.trig, s.cur().channels[1].mode);
+    try testing.expectEqual([4]u8{ 'O', 2, 3, 45 }, s.timer.?);
+    try s.feed("WOE");
+    try testing.expect(s.timer == null);
+    try s.feed("QSRO2E"); // clock keys do nothing to the channels
+    try testing.expectEqual(Mode.off, s.cur().channels[1].mode);
 }
 
 test "triggers, all off, disconnect" {

@@ -5,6 +5,7 @@ const builtin = @import("builtin");
 const master8 = @import("master8");
 const probe = @import("probe.zig");
 const control = @import("control.zig");
+const panel = @import("panel.zig");
 const Io = std.Io;
 
 const usage =
@@ -27,7 +28,7 @@ const usage =
     \\      panel (ALL twice, then ENTER through bits, parity, stop). Default 8N1.
     \\      --char-delay: ms between characters (default 2).
     \\
-++ control.usage;
+++ control.usage ++ "\n" ++ panel.usage;
 
 pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
@@ -59,6 +60,18 @@ pub fn main(init: std.process.Init) !void {
                 std.debug.print("m8ctl probe: {s}\n", .{@errorName(e)});
                 std.process.exit(1);
             },
+        };
+    } else if (eql(cmd, "panel")) {
+        panel.run(io, arena, init.gpa, out, args[2..]) catch |e| {
+            out.flush() catch {};
+            switch (e) {
+                error.Usage => std.process.exit(2),
+                error.Reported => std.process.exit(1),
+                else => {
+                    std.debug.print("m8ctl panel: {s}\n", .{@errorName(e)});
+                    std.process.exit(1);
+                },
+            }
         };
     } else if (control.isCommand(cmd)) {
         control.run(io, arena, init.gpa, out, cmd, args[2..]) catch |e| {
